@@ -3,7 +3,7 @@ FILE* fileUse(int file_choice) {
 	// Here the code is checking whether the file with classs exists. 
 	// If it does it does nothing, if it doesn't it creates it.
 	char fileDest[256];
-	char fileName[256] = "/.todo";
+	char fileName[256] = "/.classes";
 	const char* originalHome = getenv("HOME");
 
 		//Set home path
@@ -72,12 +72,12 @@ Class* askForClass() {
 	char receivedName[64];
 	fgets(receivedName, sizeof(receivedName), stdin);
 	strcpy(newClass->name, strtok(receivedName, "\n")); //Remove newline from the string
-	int receivedPriority = 0;
-	while (!((receivedPriority > 0 ) && (receivedPriority < 4))) {
+	int receivedTime = 0;
+	while (!((receivedTime > 0 ) && (receivedTime < 4))) {
 		printf("Enter class priority(1-3): ");
-		if (scanf("%d", &receivedPriority) <= 0) while ((getchar()) != '\n'); // Clear the stdin buffer, otherwise scanf() gets stuck when a character is typed
+		if (scanf("%d", &receivedTime) <= 0) while ((getchar()) != '\n'); // Clear the stdin buffer, otherwise scanf() gets stuck when a character is typed
 	}
-	newClass->priority = receivedPriority;
+	newClass->time = receivedTime;
 
 	return newClass;
 }
