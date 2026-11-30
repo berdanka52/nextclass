@@ -5,19 +5,21 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-#define MAX_TASK_AMOUNT 10
-#define MAX_TASK_LENGTH 64
+#include <time.h>
+#define MAX_CLASS_AMOUNT 10
+#define MAX_CLASS_LENGTH 64
 
 typedef struct {
 	char name[64];
-	int priority;
-} Task;
+	int time;
+	int wday;
 
-Task* taskArray[MAX_TASK_AMOUNT]; // Total amount of tasks loaded from the file
-char line[MAX_TASK_LENGTH]; // Maximum char length of one task (including the priority number of tasks)
+} Class;
 
-int taskAmount = 0; // This variable is used internally by the program while calculating the amount of tasks in the file
+Class* classArray[MAX_CLASS_AMOUNT]; // Total amount of classs loaded from the file
+char line[MAX_CLASS_LENGTH]; // Maximum char length of one class (including the priority number of classs)
+
+int classAmount = 0; // This variable is used internally by the program while calculating the amount of classs in the file
 
 typedef enum {
 	LIST, ADD, DELETE
@@ -29,14 +31,11 @@ typedef enum {
 
 FILE* fileUse(int file_choice);
 
-// This func is needed to sort tasks by priorities
-int comp(const void *a, const void *b);
-
 void fileRead();
 
-Task* askForTask();
+Class* askForClass();
 
-void addTask(Task* task);
-void listTasks(); 
-void deleteTask(); 
+void addClass(Class* class);
+void listClasss(); 
+void deleteClass(); 
 #endif
