@@ -1,9 +1,9 @@
-all: todo
+all: ncl
 
-todo: main.c task.c task.h
-	gcc main.c -o todo -Wextra -O2 -flto
+todo: main.c class.c class.h
+	gcc main.c -o ncl -Wextra -O2 -flto
 
-install: todo
-	cp ./todo /usr/local/bin/
+install: ncl
+	cp ./ncl /usr/local/bin/
 clean:
-	rm -f todo
+	rm -f ncl

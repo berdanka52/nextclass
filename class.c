@@ -39,30 +39,130 @@ FILE* fileUse(int file_choice) {
 }
 
 void fileRead() {
+	
+
+	struct tm* ptrTimeStruct;
+	time_t t = time(NULL);
+	ptrTimeStruct = localtime(&t);
+
+	int current_wday = ptrTimeStruct->tm_wday;
+	int current_hour = ptrTimeStruct->tm_hour;
+	int current_minute = ptrTimeStruct->tm_min;
+
+	int class_wday;
+	int class_hour;
+	int class_minute;
+	char class_room[ROOM_NAME_LENGTH + 1];
+	char class_name[MAX_CLASS_LENGTH];
+	int class_name_length;
+
 	file_choice fileMode = READ;
 	FILE* fptr = fileUse(fileMode);
 	if (fptr == NULL) exit(1);
 
 	char line[64];
 	while(fgets(line, sizeof(line), fptr)) {
-
-				// Check if class amount is too big
+		printf("displayNextClass: %d", displayNextClass);
+		// Check if class amount is too big
 		if (classAmount >= MAX_CLASS_AMOUNT) break;
 
-		Class* ptrClass = malloc(sizeof(Class));
-		if (ptrClass == NULL) exit(1);
-		classArray[classAmount] = ptrClass;
+		char stringContainer[64]; // This will be used to convert hours and minutes from strings to integer, also to copy the room and the name of the class
+		size_t len = strlen(line) - 1;  //Make len usable so in indexes it points to the last element, null terminator	
 
-		size_t len = strlen(line) - 1;  //Make len usable so in indexes it points to the last element, null terminator		
-		int classPriority = atoi(&line[len - 1]); // Now our priority is an integer
-		line[len - 1] = '\0'; // End the line before the priority so it doesn't get printed out
+		// Copy the week day
+		class_wday = line[0] - '0' ; // Convert the weekday number to an integer. We substract ASCII '0' from ASCII wday number to get integer for the weekday
+
+
 		
-		strcpy(ptrClass->name, line);
-		ptrClass->priority = classPriority;
-		++classAmount; 	
+
+		// Copy the hour
+		memcpy(stringContainer, &line[1], 2);
+		stringContainer[2] = '\0';	
+		class_hour = atoi(stringContainer);
+		
+		// Copy minutes
+		memcpy(stringContainer, &line[3], 2);
+		stringContainer[2] = '\0';
+		class_minute = atoi(stringContainer);
+
+		// Copy the room name
+		memcpy(stringContainer, &line[5], ROOM_NAME_LENGTH);
+		stringContainer[ROOM_NAME_LENGTH] = '\0';
+		strcpy(class_room, stringContainer);
+
+		// Copy the class name
+		class_name_length = MAX_CLASS_LENGTH - ROOM_NAME_LENGTH - 5; // 5 is here for the weekday + hours + minutes
+		memcpy(stringContainer, &line[ROOM_NAME_LENGTH + 5], class_name_length);
+		stringContainer[class_name_length] = '\0';
+		strcpy(class_name, stringContainer);
+		
+		// 2 cases - either the next class is today or tomorrow
+
+		// If tomorrow:
+		if (displayNextClass == 1) {
+			Class* ptrClassToDisplay = malloc(sizeof(Class));
+			if (ptrClassToDisplay == NULL) continue;
+			strcpy(ptrClassToDisplay->name, class_name);
+			strcpy(ptrClassToDisplay->room, class_room);
+			ptrClassToDisplay->hour = class_hour;
+			ptrClassToDisplay->minute = class_minute;
+			classArray[classAmount] = ptrClassToDisplay;
+			displayNextClass = 0;
+			++classAmount;
+			break;	
 		}
+		// If today:
+		if (class_wday == current_wday) {
+
+			struct tm* ptrClassToDisplayTime;
+	
+			ptrClassToDisplayTime->tm_min = class_minute;
+			ptrClassToDisplayTime->tm_hour = class_hour;
+
+			// Now filling current values so the difference can be calculated
+			ptrClassToDisplayTime->tm_sec = ptrTimeStruct->tm_sec;
+			ptrClassToDisplayTime->tm_mday = ptrTimeStruct->tm_mday;
+			ptrClassToDisplayTime->tm_mon = ptrTimeStruct->tm_mon;
+			ptrClassToDisplayTime->tm_year = ptrTimeStruct->tm_year;
+			ptrClassToDisplayTime->tm_yday = ptrTimeStruct->tm_yday;
+			ptrClassToDisplayTime->tm_isdst = ptrTimeStruct->tm_isdst;
+			
+			double timeDiff = difftime(mktime(ptrTimeStruct), mktime(ptrClassToDisplayTime));
+			printf("Time diff: %lf", timeDiff);
+			// This checks if the next class exists
+			
+			if (timeDiff <= 0) {
+				Class* ptrClassToDisplay = malloc(sizeof(Class));
+				if (ptrClassToDisplay == NULL) continue;
+				strcpy(ptrClassToDisplay->name, class_name);
+				strcpy(ptrClassToDisplay->room, class_room);
+				ptrClassToDisplay->hour = class_hour;
+				ptrClassToDisplay->minute = class_minute;
+				classArray[classAmount] = ptrClassToDisplay;
+				printf("Local time: %s", asctime(ptrClassToDisplayTime));
+				++classAmount;
+				break;
+			} 
+		} else {
+			displayNextClass = 1;
+		}
+	}
 
 	fclose(fptr);		
+}
+
+int comp(const void *a, const void *b) {
+	const Class *class_a = *(Class* const *)a;
+	const Class *class_b = *(Class* const *)b;
+
+    if (class_a == NULL || class_b == NULL ) {
+		if (class_a == class_b) return 0;
+		return class_a == NULL ? 1 : -1;
+	}
+
+	if (class_a->name < class_b->name) return 1;
+    if (class_a->name > class_b->name) return -1;
+    return 0;
 }
 
 Class* askForClass() {
@@ -72,12 +172,12 @@ Class* askForClass() {
 	char receivedName[64];
 	fgets(receivedName, sizeof(receivedName), stdin);
 	strcpy(newClass->name, strtok(receivedName, "\n")); //Remove newline from the string
-	int receivedTime = 0;
-	while (!((receivedTime > 0 ) && (receivedTime < 4))) {
-		printf("Enter class priority(1-3): ");
-		if (scanf("%d", &receivedTime) <= 0) while ((getchar()) != '\n'); // Clear the stdin buffer, otherwise scanf() gets stuck when a character is typed
+	int receivedHour = 0;
+	while (!((receivedHour > 0 ) && (receivedHour < 4))) {
+		printf("Enter class name(1-3): ");
+		if (scanf("%d", &receivedHour) <= 0) while ((getchar()) != '\n'); // Clear the stdin buffer, otherwise scanf() gets stuck when a character is typed
 	}
-	newClass->time = receivedTime;
+	newClass->hour = receivedHour;
 
 	return newClass;
 }
@@ -86,22 +186,22 @@ void addClass(Class* class) {
 	FILE *fptr = fileUse(fileMode);
 
 	fprintf(fptr, "%s", class->name);
-	fprintf(fptr, "%d", class->priority);
+	fprintf(fptr, "%s", class->name);
 	fprintf(fptr, "\n");
 	
 	free(class);
 	fclose(fptr);
 }
-void listClasss() {
+void listClasses() {
 	int arrayLength = sizeof(classArray) / sizeof(classArray[0]);
 		
-	qsort(classArray, classAmount, sizeof(classArray[0]), comp);
-	
-	printf("---------------------\n");	
+	// qsort(classArray, classAmount, sizeof(classArray[0]), comp);
+	printf("---------------------\n");
 	for (int i = 0; i < arrayLength; i++) {
 		if (classArray[i] == NULL) continue;
 		printf("Class name: %s\n", classArray[i]->name);
-		printf("Class priority: %d\n", classArray[i]->priority);
+		printf("Class room: %s\n", classArray[i]->room);
+		printf("Class time: %d:%d\n", classArray[i]->hour, classArray[i]->minute);
 		printf("---------------------\n");
 		free(classArray[i]);
 		classArray[i] = NULL;
@@ -118,7 +218,7 @@ void deleteClass () {
 		printf("---------------------\n");
 		printf("Class number: %d\n", i);
 		printf("Class name: %s\n", classArray[i]->name);
-		printf("Class priority: %d\n", classArray[i]->priority);
+		printf("Class room: %s\n", classArray[i]->room);
 	}
 	printf("---------------------\n");
 
@@ -141,14 +241,14 @@ void deleteClass () {
 	}
 
 
-	// This part sorts the classs according to their priority and rewrites them in the same file
+	// This part sorts the classs according to their name and rewrites them in the same file
 	FILE* fptr = fileUse(WRITE);
 	
 	qsort(classArray, arrayLength, sizeof(classArray[0]), comp);
 	for (int i = 0; i < classAmount; i++) {
 		if (classArray[i] == NULL) continue;
 		fprintf(fptr, "%s", classArray[i]->name);
-		fprintf(fptr, "%d", classArray[i]->priority);
+		fprintf(fptr, "%s", classArray[i]->name);
 		fprintf(fptr, "\n");
 		free(classArray[i]);
 		classArray[i] = NULL;
