@@ -62,7 +62,6 @@ void fileRead() {
 
 	char line[64];
 	while(fgets(line, sizeof(line), fptr)) {
-		printf("displayNextClass: %d", displayNextClass);
 		// Check if class amount is too big
 		if (classAmount >= MAX_CLASS_AMOUNT) break;
 
@@ -72,8 +71,6 @@ void fileRead() {
 		// Copy the week day
 		class_wday = line[0] - '0' ; // Convert the weekday number to an integer. We substract ASCII '0' from ASCII wday number to get integer for the weekday
 
-
-		
 
 		// Copy the hour
 		memcpy(stringContainer, &line[1], 2);
@@ -111,10 +108,13 @@ void fileRead() {
 			++classAmount;
 			break;	
 		}
+
+		// If the day
 		// If today:
 		if (class_wday == current_wday) {
-
-			struct tm* ptrClassToDisplayTime;
+			
+			struct tm classToDisplayTime;
+			struct tm* ptrClassToDisplayTime = &classToDisplayTime;
 	
 			ptrClassToDisplayTime->tm_min = class_minute;
 			ptrClassToDisplayTime->tm_hour = class_hour;
@@ -128,9 +128,8 @@ void fileRead() {
 			ptrClassToDisplayTime->tm_isdst = ptrTimeStruct->tm_isdst;
 			
 			double timeDiff = difftime(mktime(ptrTimeStruct), mktime(ptrClassToDisplayTime));
-			printf("Time diff: %lf", timeDiff);
+
 			// This checks if the next class exists
-			
 			if (timeDiff <= 0) {
 				Class* ptrClassToDisplay = malloc(sizeof(Class));
 				if (ptrClassToDisplay == NULL) continue;
@@ -139,7 +138,6 @@ void fileRead() {
 				ptrClassToDisplay->hour = class_hour;
 				ptrClassToDisplay->minute = class_minute;
 				classArray[classAmount] = ptrClassToDisplay;
-				printf("Local time: %s", asctime(ptrClassToDisplayTime));
 				++classAmount;
 				break;
 			} 
@@ -199,7 +197,7 @@ void listClasses() {
 	printf("---------------------\n");
 	for (int i = 0; i < arrayLength; i++) {
 		if (classArray[i] == NULL) continue;
-		printf("Class name: %s\n", classArray[i]->name);
+		printf("Class name: %s", classArray[i]->name);
 		printf("Class room: %s\n", classArray[i]->room);
 		printf("Class time: %d:%d\n", classArray[i]->hour, classArray[i]->minute);
 		printf("---------------------\n");
