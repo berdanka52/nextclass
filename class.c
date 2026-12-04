@@ -170,24 +170,25 @@ Class* askForClass() {
 	char receivedName[64];
 	fgets(receivedName, sizeof(receivedName), stdin);
 	strcpy(newClass->name, strtok(receivedName, "\n")); //Remove newline from the string
-	int receivedHour = 0;
-	int receivedMinute = 0;
+	int receivedHour = -1;
+	int receivedMinute = -1;
+	int receivedWday = -1;
 	char receivedRoom[ROOM_NAME_LENGTH + 1];
 	while (!(strlen(receivedRoom) == ROOM_NAME_LENGTH)) {
-		printf("Enter class room (Chars-> "ROOM_NAME_LENGTH": ");
+		printf("Enter class room (Chars-> %: ", ROOM_NAME_LENGTH);
 		fgets(receivedRoom, sizeof(receivedRoom), stdin);
 	}
 	
-	while (!((receivedWday => 0 ) && (receivedWday <= 6))) {
+	while (!((receivedWday >= 0 ) && (receivedWday <= 6))) {
 		printf("Enter class weekday (0-6, 0 being Sunday): ");
 		if (scanf("%d", &receivedHour) <= 0) while ((getchar()) != '\n'); // Clear the stdin buffer, otherwise scanf() gets stuck when a character is typed
 	}
-	while (!((receivedHour => 0 ) && (receivedHour <= 24))) {
+	while (!((receivedHour >= 0 ) && (receivedHour <= 24))) {
 		printf("Enter class hour (0-24): ");
 		if (scanf("%d", &receivedHour) <= 0) while ((getchar()) != '\n'); // Clear the stdin buffer, otherwise scanf() gets stuck when a character is typed
 	}
 
-	while (!((receivedMinute => 0 ) && (receivedMinute <= 60))) {
+	while (!((receivedMinute >= 0 ) && (receivedMinute <= 60))) {
 		printf("Enter class minute (0-60): ");
 		if (scanf("%d", &receivedMinute) <= 0) while ((getchar()) != '\n'); // Clear the stdin buffer, otherwise scanf() gets stuck when a character is typed
 	}
