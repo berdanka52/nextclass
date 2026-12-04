@@ -1,4 +1,3 @@
-
 FILE* fileUse(int file_choice) {
 	// Here the code is checking whether the file with classs exists. 
 	// If it does it does nothing, if it doesn't it creates it.
@@ -113,9 +112,8 @@ void fileRead() {
 		// If today:
 		if (class_wday == current_wday) {
 			
-			struct tm classToDisplayTime;
-			struct tm* ptrClassToDisplayTime = &classToDisplayTime;
-	
+			struct tm* ptrClassToDisplayTime = malloc(sizeof(Class));
+
 			ptrClassToDisplayTime->tm_min = class_minute;
 			ptrClassToDisplayTime->tm_hour = class_hour;
 
@@ -141,7 +139,7 @@ void fileRead() {
 				++classAmount;
 				break;
 			} 
-		} else {
+		} else if (class_wday > current_wday) {
 			displayNextClass = 1;
 		}
 	}
@@ -175,7 +173,7 @@ Class* askForClass() {
 	int receivedWday = -1;
 	char receivedRoom[ROOM_NAME_LENGTH + 1];
 	while (!(strlen(receivedRoom) == ROOM_NAME_LENGTH)) {
-		printf("Enter class room (Chars-> %: ", ROOM_NAME_LENGTH);
+		printf("Enter class room (Chars-> 5: ");
 		fgets(receivedRoom, sizeof(receivedRoom), stdin);
 	}
 	
@@ -219,7 +217,7 @@ void listClasses() {
 		if (classArray[i] == NULL) continue;
 		printf("Class name: %s", classArray[i]->name);
 		printf("Class room: %s\n", classArray[i]->room);
-		printf("Class time: %d:%d\n", classArray[i]->hour, classArray[i]->minute);
+		printf("Class time: %02d:%02d\n", classArray[i]->hour, classArray[i]->minute);
 		printf("---------------------\n");
 		free(classArray[i]);
 		classArray[i] = NULL;
