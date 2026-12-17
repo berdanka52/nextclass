@@ -60,6 +60,10 @@ void fileRead() {
 	if (fptr == NULL) exit(1);
 
 	char line[64];
+	Class* prevClass;
+
+	Class* firstClass = NULL;
+
 	while(fgets(line, sizeof(line), fptr)) {
 		// Check if class amount is too big
 		if (classAmount >= MAX_CLASS_AMOUNT) break;
@@ -95,22 +99,28 @@ void fileRead() {
 		// 2 cases - either the next class is today or tomorrow
 
 		// If tomorrow:
-		if (displayNextClass == 1) {
-			Class* ptrClassToDisplay = malloc(sizeof(Class));
-			if (ptrClassToDisplay == NULL) continue;
-			strcpy(ptrClassToDisplay->name, class_name);
-			strcpy(ptrClassToDisplay->room, class_room);
-			ptrClassToDisplay->hour = class_hour;
-			ptrClassToDisplay->minute = class_minute;
-			classArray[classAmount] = ptrClassToDisplay;
-			displayNextClass = 0;
-			++classAmount;
-			break;	
-		}
+		// if (displayNextClass == 1) {
+		Class* ptrClassToDisplay = malloc(sizeof(Class));
+		
+		if (ptrClassToDisplay == NULL) continue;
+		strcpy(ptrClassToDisplay->name, class_name);
+		strcpy(ptrClassToDisplay->room, class_room);
+		ptrClassToDisplay->hour = class_hour;
+		ptrClassToDisplay->minute = class_minute;
+
+		ptrClassToDisplay->ptrPrevClass = prevClass;
+		
+		if (prevClass != NULL && ptrClassToDisplay->ptrPrevClass != NULL) ptrClassToDisplay->ptrPrevClass->ptrNextClass = ptrClassToDisplay;
+		if (prevClass == NULL) firstClass = ptrClassToDisplay;
+
+		prevClass = ptrClassToDisplay;
+		// displayNextClass = 0;
+			// break;	
+		// }
 
 		// If the day
 		// If today:
-		if (class_wday == current_wday) {
+		/* if (class_wday == current_wday) {
 			
 			struct tm* ptrClassToDisplayTime = malloc(sizeof(Class));
 
@@ -138,7 +148,7 @@ void fileRead() {
 				classArray[classAmount] = ptrClassToDisplay;
 				++classAmount;
 				break;
-			} 
+			} */ 
 		} else if (class_wday > current_wday) {
 			displayNextClass = 1;
 		}
@@ -209,9 +219,7 @@ void addClass(Class* class) {
 	fclose(fptr);
 }
 void listClasses() {
-	int arrayLength = sizeof(classArray) / sizeof(classArray[0]);
-		
-	// qsort(classArray, classAmount, sizeof(classArray[0]), comp);
+	// No filtering for now
 	printf("---------------------\n");
 	for (int i = 0; i < arrayLength; i++) {
 		if (classArray[i] == NULL) continue;

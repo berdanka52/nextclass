@@ -14,15 +14,16 @@
 #define ROOM_NAME_LENGTH 5
 
 typedef struct {
+	Class* ptrPrevClass;
 	char name[64];
 	char room[8];
 	int hour;
 	int minute;
 	int wday;
+	Class* ptrNextClass;
 
 } Class;
 
-Class* classArray[MAX_CLASS_AMOUNT]; // Total amount of classs loaded from the file
 char line[MAX_CLASS_LENGTH]; // Maximum char length of one class (including the priority number of classs)
 
 int classAmount = 0; // This variable is used internally by the program while calculating the amount of classs in the file
